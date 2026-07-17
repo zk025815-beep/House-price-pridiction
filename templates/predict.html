@@ -1,0 +1,114 @@
+{% extends 'layout.html' %}
+
+{% block title %}Predict Price - House Price Prediction{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center animate-fade-in-up py-4">
+    <div class="col-lg-8">
+        <div class="glass-card p-5">
+            <h2 class="text-white fw-bold mb-4 text-center">
+                <i class="bi bi-calculator-history me-2 text-gradient-purple"></i>Predict House Price
+            </h2>
+            <p class="text-secondary text-center mb-5">
+                Fill in the house specifications below to run the machine learning model prediction.
+            </p>
+
+            <form action="{{ url_for('predict') }}" method="POST" class="needs-validation">
+                <div class="row g-4">
+                    <!-- Area (Square Feet) -->
+                    <div class="col-md-6">
+                        <label for="area" class="form-label form-label-custom">Area (Square Feet)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0 border-secondary-subtle text-secondary" style="border-radius: 10px 0 0 10px;">
+                                <i class="bi bi-aspect-ratio"></i>
+                            </span>
+                            <input type="number" class="form-control form-control-custom border-start-0" id="area" name="area" 
+                                   placeholder="e.g. 2400" min="100" max="25000" step="any" 
+                                   value="{{ inputs.get('area', '') }}" style="border-radius: 0 10px 10px 0 !important;" required>
+                        </div>
+                        <div class="form-text text-secondary-50 small text-muted">Enter values between 100 and 25,000 sq ft.</div>
+                    </div>
+
+                    <!-- Bedrooms -->
+                    <div class="col-md-6">
+                        <label for="bedrooms" class="form-label form-label-custom">Bedrooms</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0 border-secondary-subtle text-secondary" style="border-radius: 10px 0 0 10px;">
+                                <i class="bi bi-door-closed"></i>
+                            </span>
+                            <input type="number" class="form-control form-control-custom border-start-0" id="bedrooms" name="bedrooms" 
+                                   placeholder="e.g. 3" min="1" max="10" 
+                                   value="{{ inputs.get('bedrooms', '') }}" style="border-radius: 0 10px 10px 0 !important;" required>
+                        </div>
+                    </div>
+
+                    <!-- Bathrooms -->
+                    <div class="col-md-6">
+                        <label for="bathrooms" class="form-label form-label-custom">Bathrooms</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0 border-secondary-subtle text-secondary" style="border-radius: 10px 0 0 10px;">
+                                <i class="bi bi-droplet"></i>
+                            </span>
+                            <input type="number" class="form-control form-control-custom border-start-0" id="bathrooms" name="bathrooms" 
+                                   placeholder="e.g. 2" min="1" max="10" step="0.5" 
+                                   value="{{ inputs.get('bathrooms', '') }}" style="border-radius: 0 10px 10px 0 !important;" required>
+                        </div>
+                    </div>
+
+                    <!-- Floors -->
+                    <div class="col-md-6">
+                        <label for="floors" class="form-label form-label-custom">Floors</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0 border-secondary-subtle text-secondary" style="border-radius: 10px 0 0 10px;">
+                                <i class="bi bi-layers"></i>
+                            </span>
+                            <input type="number" class="form-control form-control-custom border-start-0" id="floors" name="floors" 
+                                   placeholder="e.g. 2" min="1" max="5" 
+                                   value="{{ inputs.get('floors', '') }}" style="border-radius: 0 10px 10px 0 !important;" required>
+                        </div>
+                    </div>
+
+                    <!-- House Age -->
+                    <div class="col-md-12">
+                        <label for="age" class="form-label form-label-custom">House Age (Years)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0 border-secondary-subtle text-secondary" style="border-radius: 10px 0 0 10px;">
+                                <i class="bi bi-calendar-event"></i>
+                            </span>
+                            <input type="number" class="form-control form-control-custom border-start-0" id="age" name="age" 
+                                   placeholder="e.g. 5 (0 for brand new)" min="0" max="150" step="any" 
+                                   value="{{ inputs.get('age', '') }}" style="border-radius: 0 10px 10px 0 !important;" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-5">
+                    <button type="submit" class="btn btn-primary-custom px-5 py-3 fs-5">
+                        <i class="bi bi-lightning-charge-fill me-2"></i>Predict Price
+                    </button>
+                </div>
+            </form>
+
+            <!-- Prediction Result -->
+            {% if prediction is not none %}
+                <div class="mt-5 p-4 rounded-3 text-center animate-fade-in-up" style="background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.25);">
+                    <h4 class="text-secondary small text-uppercase fw-bold mb-2">Estimated Value</h4>
+                    <div class="display-4 text-white fw-bold mb-3">${:,.2f}'.format(prediction) if prediction is number else prediction</div>
+                    <!-- Wait! Since we are in jinja, let's format it correctly using jinja filters: -->
+                    <!-- We'll do "${{ "{:,.2f}".format(prediction) }}" or just "${{ prediction }}" but a custom string format is perfect. Let's make sure the formatting syntax is correct for Jinja: "${{ "{:,.2f}".format(prediction) }}" -->
+                    <!-- Let's fix that. In Jinja, we can do: ${{ "{:,.2f}".format(prediction) }} -->
+                    <div class="display-4 text-white fw-bold mb-3">${{ "{:,.2f}".format(prediction) }}</div>
+                    <p class="text-secondary mb-0 small">
+                        Prediction based on: {{ inputs.area }} sqft, {{ inputs.bedrooms }} beds, {{ inputs.bathrooms }} baths, {{ inputs.floors }} floors, {{ inputs.age }} years old.
+                    </p>
+                    <div class="mt-3">
+                        <a href="{{ url_for('history') }}" class="btn btn-outline-light btn-sm rounded-pill px-3">
+                            <i class="bi bi-clock-history me-1"></i>View in History
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

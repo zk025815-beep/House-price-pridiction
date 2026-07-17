@@ -1,0 +1,67 @@
+{% extends 'layout.html' %}
+
+{% block title %}Home - House Price Prediction{% endblock %}
+
+{% block content %}
+<div class="row align-items-center justify-content-between min-vh-75 animate-fade-in-up py-5">
+    <div class="col-lg-6 mb-5 mb-lg-0">
+        <h1 class="hero-title mb-4">Predict House Prices with AI</h1>
+        <p class="lead text-secondary mb-4" style="font-size: 1.2rem; line-height: 1.7;">
+            Welcome to the House Price Prediction system. Our platform uses machine learning to estimate home values instantly. Train models on historical records, browse key statistics, and log previous estimates with ease.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('predict') }}" class="btn btn-primary-custom px-4 py-3 fs-5">
+                    <i class="bi bi-graph-up-arrow me-2"></i>Predict Price Now
+                </a>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary-custom px-4 py-3 fs-5">
+                    <i class="bi bi-speedometer2 me-2"></i>View Dashboard
+                </a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-primary-custom px-4 py-3 fs-5">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Get Started
+                </a>
+                <a href="{{ url_for('register') }}" class="btn btn-secondary-custom px-4 py-3 fs-5">
+                    <i class="bi bi-person-plus me-2"></i>Create Account
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="col-lg-5">
+        <div class="glass-card p-4 text-center">
+            <h3 class="h4 mb-4 text-gradient-purple">How It Works</h3>
+            
+            <div class="d-flex mb-4 text-start">
+                <div class="flex-shrink-0 me-3">
+                    <span class="fs-3 text-primary"><i class="bi bi-cpu"></i></span>
+                </div>
+                <div>
+                    <h5 class="mb-1 text-white">Machine Learning</h5>
+                    <p class="text-secondary mb-0 small">A trained Linear Regression model evaluates your house features based on historical prices.</p>
+                </div>
+            </div>
+
+            <div class="d-flex mb-4 text-start">
+                <div class="flex-shrink-0 me-3">
+                    <span class="fs-3 text-warning"><i class="bi bi-sliders"></i></span>
+                </div>
+                <div>
+                    <h5 class="mb-1 text-white">Interactive Controls</h5>
+                    <p class="text-secondary mb-0 small">Input details like area size, bedrooms, bathrooms, floors, and house age for a custom prediction.</p>
+                </div>
+            </div>
+
+            <div class="d-flex mb-0 text-start">
+                <div class="flex-shrink-0 me-3">
+                    <span class="fs-3 text-info"><i class="bi bi-database-check"></i></span>
+                </div>
+                <div>
+                    <h5 class="mb-1 text-white">History & Logging</h5>
+                    <p class="text-secondary mb-0 small">All calculations are saved into a SQLite database, ready to display in your analytics dashboard.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

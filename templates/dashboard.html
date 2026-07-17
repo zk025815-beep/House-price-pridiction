@@ -1,0 +1,263 @@
+{% extends 'layout.html' %}
+
+{% block title %}Dashboard - House Price Prediction{% endblock %}
+
+{% block head %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="row animate-fade-in-up py-4">
+    <!-- Page Title -->
+    <div class="col-12 mb-4">
+        <h2 class="text-white fw-bold">
+            <i class="bi bi-speedometer2 me-2 text-gradient-purple"></i>Analytics Dashboard
+        </h2>
+        <p class="text-secondary">Overview of house price calculations, key statistics, and trends.</p>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="col-md-4 mb-4">
+        <div class="glass-card stat-card d-flex align-items-center">
+            <div class="flex-shrink-0 me-3">
+                <div class="stat-icon"><i class="bi bi-bar-chart-steps"></i></div>
+            </div>
+            <div>
+                <h6 class="text-secondary mb-1">Total Predictions</h6>
+                <h3 class="text-white fw-bold mb-0">{{ total_predictions }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="glass-card stat-card d-flex align-items-center">
+            <div class="flex-shrink-0 me-3">
+                <div class="stat-icon text-success"><i class="bi bi-currency-dollar"></i></div>
+            </div>
+            <div>
+                <h6 class="text-secondary mb-1">Avg. Predicted Price</h6>
+                <h3 class="text-white fw-bold mb-0">${{ "{:,.2f}".format(avg_price) }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="glass-card stat-card d-flex align-items-center">
+            <div class="flex-shrink-0 me-3">
+                <div class="stat-icon text-info"><i class="bi bi-lightning-charge"></i></div>
+            </div>
+            <div>
+                <h6 class="text-secondary mb-1">Latest Prediction</h6>
+                <h3 class="text-white fw-bold mb-0">
+                    {% if latest_prediction %}
+                        ${{ "{:,.2f}".format(latest_prediction.predicted_price) }}
+                    {% else %}
+                        $0.00
+                    {% endif %}
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Latest Prediction Details -->
+    {% if latest_prediction %}
+    <div class="col-12 mb-4">
+        <div class="glass-card p-4">
+            <h5 class="text-white mb-3"><i class="bi bi-info-circle me-2 text-gradient-purple"></i>Latest Calculated Specifications</h5>
+            <div class="row text-center g-3">
+                <div class="col-6 col-md-2.4 col-lg-2">
+                    <div class="p-2 border border-secondary border-opacity-25 rounded bg-dark bg-opacity-20">
+                        <small class="text-secondary d-block">Area</small>
+                        <span class="text-white fw-semibold">{{ latest_prediction.area }} sq ft</span>
+                    </div>
+                </div>
+                <div class="col-6 col-md-2.4 col-lg-2">
+                    <div class="p-2 border border-secondary border-opacity-25 rounded bg-dark bg-opacity-20">
+                        <small class="text-secondary d-block">Bedrooms</small>
+                        <span class="text-white fw-semibold">{{ latest_prediction.bedrooms }}</span>
+                    </div>
+                </div>
+                <div class="col-6 col-md-2.4 col-lg-2">
+                    <div class="p-2 border border-secondary border-opacity-25 rounded bg-dark bg-opacity-20">
+                        <small class="text-secondary d-block">Bathrooms</small>
+                        <span class="text-white fw-semibold">{{ latest_prediction.bathrooms }}</span>
+                    </div>
+                </div>
+                <div class="col-6 col-md-2.4 col-lg-2">
+                    <div class="p-2 border border-secondary border-opacity-25 rounded bg-dark bg-opacity-20">
+                        <small class="text-secondary d-block">Floors</small>
+                        <span class="text-white fw-semibold">{{ latest_prediction.floors }}</span>
+                    </div>
+                </div>
+                <div class="col-12 col-md-2.4 col-lg-4">
+                    <div class="p-2 border border-secondary border-opacity-25 rounded bg-dark bg-opacity-20">
+                        <small class="text-secondary d-block">Age / Prediction Date</small>
+                        <span class="text-white fw-semibold">{{ latest_prediction.age }} yrs ({{ latest_prediction.date }})</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Charts Section -->
+    {% if total_predictions > 0 %}
+        <div class="col-lg-8 mb-4">
+            <div class="glass-card p-4 h-100">
+                <h5 class="text-white mb-4"><i class="bi bi-graph-up me-2 text-gradient-purple"></i>Previous Predictions Trend</h5>
+                <div style="height: 320px; position: relative;">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 mb-4">
+            <div class="glass-card p-4 h-100">
+                <h5 class="text-white mb-4"><i class="bi bi-pie-chart me-2 text-gradient-purple"></i>Price Ranges (Low, Med, High)</h5>
+                <div style="height: 320px; position: relative;" class="d-flex justify-content-center align-items-center">
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="col-12">
+            <div class="glass-card p-5 text-center my-4">
+                <i class="bi bi-graph-up-arrow fs-1 text-secondary mb-3"></i>
+                <h4 class="text-white">Chart Analytics Empty</h4>
+                <p class="text-secondary mb-4">Charts and analysis metrics will appear once you make predictions.</p>
+                <a href="{{ url_for('predict') }}" class="btn btn-primary-custom">
+                    Generate Predictions
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if total_predictions > 0 %}
+<script>
+    // Theme colors matching the stylesheet
+    const accentColor = '#8b5cf6';
+    const gridColor = 'rgba(255, 255, 255, 0.05)';
+    const textColor = '#9ca3af';
+
+    // 1. Bar Chart Data Setup
+    const barLabels = {{ chart_data.bar_labels | tojson }};
+    const barData = {{ chart_data.bar_data | tojson }};
+
+    const ctxBar = document.getElementById('barChart').getContext('2d');
+    new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+            labels: barLabels,
+            datasets: [{
+                label: 'Predicted Price ($)',
+                data: barData,
+                backgroundColor: 'rgba(139, 92, 246, 0.75)',
+                borderColor: '#8b5cf6',
+                borderWidth: 1,
+                borderRadius: 5,
+                hoverBackgroundColor: 'rgba(139, 92, 246, 0.95)'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            let val = context.raw || 0;
+                            return 'Price: $' + val.toLocaleString();
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: {
+                        color: gridColor
+                    },
+                    ticks: {
+                        color: textColor,
+                        font: {
+                            family: 'Plus Jakarta Sans'
+                        }
+                    }
+                },
+                y: {
+                    grid: {
+                        color: gridColor
+                    },
+                    ticks: {
+                        color: textColor,
+                        font: {
+                            family: 'Plus Jakarta Sans'
+                        },
+                        callback: function(value) {
+                            return '$' + (value / 1000) + 'k';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // 2. Pie Chart Data Setup
+    const pieData = {{ chart_data.pie_data | tojson }};
+
+    const ctxPie = document.getElementById('pieChart').getContext('2d');
+    new Chart(ctxPie, {
+        type: 'pie',
+        data: {
+            labels: ['Low (<$150k)', 'Medium ($150k-$350k)', 'High (>$350k)'],
+            datasets: [{
+                data: pieData,
+                backgroundColor: [
+                    'rgba(239, 68, 68, 0.7)',  // Red
+                    'rgba(245, 158, 11, 0.7)', // Amber
+                    'rgba(16, 185, 129, 0.7)'  // Emerald
+                ],
+                borderColor: [
+                    '#ef4444',
+                    '#f59e0b',
+                    '#10b981'
+                ],
+                borderWidth: 1.5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: textColor,
+                        font: {
+                            family: 'Plus Jakarta Sans',
+                            size: 11
+                        },
+                        padding: 15
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.label || '';
+                            let value = context.raw || 0;
+                            return ' ' + label + ': ' + value + ' prediction(s)';
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}
